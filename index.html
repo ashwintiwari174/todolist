@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>To-Do List | Ashwin Tiwari</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background: #0d1117;
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding-top: 60px;
+    }
+
+    .todo-container {
+      background: #161b22;
+      width: 380px;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+      font-size: 1.8rem;
+      color: #00bfa6;
+    }
+
+    .input-box {
+      display: flex;
+      margin-bottom: 20px;
+    }
+
+    input {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 6px 0 0 6px;
+      outline: none;
+      font-size: 1rem;
+      background: #21262d;
+      color: #fff;
+    }
+
+    button {
+      padding: 10px 15px;
+      border: none;
+      background-color: #00bfa6;
+      color: white;
+      border-radius: 0 6px 6px 0;
+      cursor: pointer;
+      transition: 0.3s;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background-color: #00a890;
+    }
+
+    ul {
+      list-style: none;
+      max-height: 300px;
+      overflow-y: auto;
+    }
+
+    li {
+      background: #21262d;
+      margin-bottom: 10px;
+      padding: 10px;
+      border-radius: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      transition: 0.3s;
+    }
+
+    li.completed {
+      text-decoration: line-through;
+      color: #999;
+    }
+
+    .actions button {
+      background: none;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      margin-left: 10px;
+      font-size: 1.1rem;
+      transition: 0.3s;
+    }
+
+    .actions button:hover {
+      color: #00bfa6;
+    }
+
+    .no-tasks {
+      text-align: center;
+      color: #bbb;
+      margin-top: 10px;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="todo-container">
+    <h2>📝 To-Do List</h2>
+
+    <div class="input-box">
+      <input type="text" id="taskInput" placeholder="Enter a task..." />
+      <button id="addBtn">Add</button>
+    </div>
+
+    <ul id="taskList"></ul>
+    <p id="noTasks" class="no-tasks">No tasks yet! Add one above 👆</p>
+  </div>
+
+  <script>
+    const taskInput = document.getElementById("taskInput");
+    const addBtn = document.getElementById("addBtn");
+    const taskList = document.getElementById("taskList");
+    const noTasks = document.getElementById("noTasks");
+
+    let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+
+    function updateNoTasksMessage() {
+      noTasks.style.display = taskList.children.length === 0 ? "block" : "none";
+    }
+
+    function saveTasks() {
+      localStorage.setItem("tasks", JSON.stringify(tasks));
+    }
+
+    function renderTasks() {
+      taskList.innerHTML = "";
+      tasks.forEach((task, index) => {
+        const li = document.createElement("li");
+        li.textContent = task.text;
+        if (task.completed) li.classList.add("completed");
+
+        const actions = document.createElement("div");
+        actions.className = "actions";
+
+        const doneBtn = document.createElement("button");
+        doneBtn.innerHTML = "✅";
+        doneBtn.onclick = () => toggleComplete(index);
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.innerHTML = "🗑️";
+        deleteBtn.onclick = () => deleteTask(index);
+
+        actions.appendChild(doneBtn);
+        actions.appendChild(deleteBtn);
+        li.appendChild(actions);
+        taskList.appendChild(li);
+      });
+      updateNoTasksMessage();
+    }
+
+    function addTask() {
+      const text = taskInput.value.trim();
+      if (text === "") {
+        alert("Please enter a task!");
+        return;
+      }
+      tasks.push({ text, completed: false });
+      taskInput.value = "";
+      saveTasks();
+      renderTasks();
+    }
+
+    function toggleComplete(index) {
+      tasks[index].completed = !tasks[index].completed;
+      saveTasks();
+      renderTasks();
+    }
+
+    function deleteTask(index) {
+      tasks.splice(index, 1);
+      saveTasks();
+      renderTasks();
+    }
+
+    addBtn.addEventListener("click", addTask);
+    taskInput.addEventListener("keypress", (e) => {
+      if (e.key === "Enter") addTask();
+    });
+
+    renderTasks();
+  </script>
+
+</body>
+</html>
